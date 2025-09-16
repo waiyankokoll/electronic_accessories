@@ -2,7 +2,7 @@
     <div class="container d-flex align-items-center">
 
         <!-- Logo -->
-        <a href="" class="text-decoration-none"><img src="Image/photo_2025-08-19_13-58-25-removebg-preview.png"
+        <a href="/" class="text-decoration-none"><img src="{{asset('Image/photo_2025-08-19_13-58-25-removebg-preview.png')}}"
                 alt="" class="navbar-brand img-fluid" style="width: 50px; height: 50px;">
             <p class="d-inline navbar-text d-none d-xl-inline text-decoration-line-none fw-bold">Electronic Accessories
                 Store</p>
@@ -35,12 +35,12 @@
             </div>
             <div class="offcanvas-body">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link active me-2 fw-bold " href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active me-2 fw-bold " href="/">Home</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle hoverdropdown me-2 fw-bold" data-bs-toggle="dropdown"
                             href="#">Category</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item fw-bold" href="#">All</a></li>
+                            <li><a class="dropdown-item fw-bold" href="/productspage">All</a></li>
                             @foreach ($categories as $category)
                                 <li><a class="dropdown-item fw-bold"
                                         href="{{ route('productspage', ['category' => $category->slug]) }}">{{ $category->name }}</a>
@@ -48,8 +48,8 @@
                             @endforeach
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link active me-2 fw-bold" href="#">About</a></li>
-                    <li class="nav-item"><a class="nav-link active me-2 fw-bold" href="#">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link active me-2 fw-bold" href="/about">About</a></li>
+                    <li class="nav-item"><a class="nav-link active me-2 fw-bold" href="/contact">Contact</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle hoverdropdown me-2 fw-bold" id="dropdown-arrow"
                             data-bs-toggle="dropdown" href="#"><i class="fa-solid fa-user fa-lg"></i></a>
@@ -64,7 +64,7 @@
                                 @endif
                             @else
                                 <li class="nav-item dropdown">
-                                    <div class="container">
+                                    <div class="container text-center">
                                         <img src="" alt="">
                                         <p class="text-center mb-0">{{ Auth::user()->name }}</p>
                                         <small class="text-center">{{ Auth::user()->email }}</small>
@@ -76,6 +76,15 @@
                                         </a> --}}
                                         <hr>
                                         @role('owner')
+                                            <div class="my-1">
+                                                <a class="text-black" style="text-decoration: none"
+                                                    href="{{ route('products.index') }}">
+                                                    <i class="fa-solid fa-gauge"></i>
+                                                    owner Panel
+                                                </a>
+                                            </div>
+                                        @endrole
+                                        @role('admin')
                                             <div class="my-1">
                                                 <a class="text-black" style="text-decoration: none"
                                                     href="{{ route('products.index') }}">
@@ -150,10 +159,36 @@
         <h5 class="offcanvas-title" id="offcanvasExampleLabel">Shopping Card</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-    <div class="offcanvas-body bg-light">
-        <div class="container">
-            <p>Your shopping cart is empty.</p>
+    <div class="offcanvas-body bg-light offcanvas_height" id="cartitems">
+        {{-- <div class="container">
+            <div class="row">
+                <div class="col-3">
+                    <img src="{{ asset('asset/Image/photo_2025-08-19_13-58-25-removebg-preview.png')}}" alt="" class="img-fluid" style="width: 50px; height: 50px;">
 
+                </div>
+                <div class="col-5 d-flex align-items-center flex-column">
+                    <p class="text-center mb-0 fw-bold">HeadPhone</p>
+                    <p class="mb-0 fw-bold">$100</p>
+
+                </div>
+                <div class="col-3">
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-sm btn-primary">-</button>
+                        <p class="mx-2 mb-0">1</p>
+                        <button class="btn btn-sm btn-primary">+</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div> --}}
+    </div>
+    <div class="offcanvas-footer p-3" id="cartfooter">
+        {{-- <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Total:</h5>
+            <h5 class="mb-0">$100</h5>
         </div>
+        <button class="btn btn-primary w-100">Checkout</button> --}}
+
     </div>
 </div>

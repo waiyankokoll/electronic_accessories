@@ -1,15 +1,17 @@
 $(document).ready(function () {
     count()
     $('.addtocart').click(function () {
-        //alert("dkjldkkd");
+        alert("dkjldkkd");
         let id = $(this).data('id');
         let name = $(this).data('name');
+        let image = $(this).data('image');
         let price = $(this).data('price');
         //console.log(id,name,price);
         var item = {
             id: id,
             name: name,
             price: price,
+            image: image,
             qty: 1,
         }
         console.log(item);
@@ -45,6 +47,7 @@ $(document).ready(function () {
         alert("dkjldkkd");
         let id = $(this).data('id');
         let name = $(this).data('name');
+        let image = $(this).data('image');
         let price = $(this).data('price');
         let qty = $('#quantity').val();
         console.log(qty);
@@ -54,6 +57,7 @@ $(document).ready(function () {
             id: id,
             name: name,
             price: price,
+            image: image,
             qty: qty,
         }
         console.log(item);
@@ -104,6 +108,7 @@ $(document).ready(function () {
         }
     }
     getdata();
+    getdatatwo();
 
     function getdata() {
         $('#return_home').hide();
@@ -121,7 +126,6 @@ $(document).ready(function () {
             let total = 0;
             $.each(itemArray, function (i, v) {
                 let name = v.name;
-                let author = v.author;
                 let image = v.image;
                 let price = v.price;
                 let qty = v.qty;
@@ -175,47 +179,116 @@ $(document).ready(function () {
         }
 
     }
-    $('tbody').on('click','.min',function(){
+    function getdatatwo() {
+        let hasProduct = true;
+        let itemstring = localStorage.getItem('electronic');
+        if (itemstring) {
+            let itemArray = JSON.parse(itemstring);
+            if (itemArray.length == 0) {
+                hasProduct = false;
+            }
+
+
+            let data = '';
+            let footer = '';
+            let no = 1;
+            let total = 0;
+            $.each(itemArray, function (i, v) {
+                let name = v.name;
+                let image = v.image;
+                let price = v.price;
+                let qty = v.qty;
+
+                data += `<div class="container">
+                            <div class="row">
+                                <div class="col-3">
+                                    <img src="${image}" alt="" class="img-fluid" style="width: 50px; height: 50px;">
+
+                                </div>
+                                <div class="col-5 d-flex align-items-center flex-column">
+                                    <p class="text-center mb-0 fw-bold">${name}</p>
+                                    <p class="mb-0 fw-bold">${price}MMk</p>
+
+                                </div>
+                                <div class="col-3">
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-primary min" data-key="${i}">-</button>
+                                        <p class="mx-2 mb-0">${qty}</p>
+                                        <button class="btn btn-sm btn-primary max" data-key="${i}">+</button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>`;
+
+                total += price * qty;
+
+            })
+
+
+            footer += `
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="mb-0">Total:</h5>
+                                    <h5 class="mb-0">${total}MMK</h5>
+                                </div>
+                                <a class="btn btn-primary w-100" href="#">Checkout</a>
+
+                    `
+            $('#cartitems').html(data);
+            $('#cartfooter').html(footer);
+
+        } else {
+            hasProduct = false;
+        }
+        if (!hasProduct) {
+            $('tbody').html('<tr><td colspan="6" class="text-center">No Product Found</td></tr>');
+            $('#return_home').show();
+
+        }
+
+    }
+    $('tbody').on('click', '.min', function () {
         let key = $(this).data('key');
         //alert("sksdjkjdf");
         let itemstring = localStorage.getItem('electronic');
-        if(itemstring){
+        if (itemstring) {
             let itemArray = JSON.parse(itemstring);
-            $.each(itemArray, function(i,v){
-                if(key == i){
+            $.each(itemArray, function (i, v) {
+                if (key == i) {
                     v.qty--;
-                    if(v.qty== 0){
+                    if (v.qty == 0) {
                         let ans = confirm('Are you sure remove');
                         if (ans) {
-                            itemArray.splice(key,1);
+                            itemArray.splice(key, 1);
 
-                            
-                        }else{
+
+                        } else {
                             v.qty = 1;
                         }
                     }
                 }
             })
             let itemdata = JSON.stringify(itemArray);
-            localStorage.setItem('electronic',itemdata);
+            localStorage.setItem('electronic', itemdata);
             getdata();
             count();
         }
     })
-    $('tbody').on('click','.max',function(){
+    $('tbody').on('click', '.max', function () {
         let key = $(this).data('key');
         //alert("sksdjkjdf");
         let itemstring = localStorage.getItem('electronic');
-        if(itemstring){
+        if (itemstring) {
             let itemArray = JSON.parse(itemstring);
-            $.each(itemArray, function(i,v){
-                if(key == i){
+            $.each(itemArray, function (i, v) {
+                if (key == i) {
                     v.qty++;
-                    
+
                 }
             })
             let itemdata = JSON.stringify(itemArray);
-            localStorage.setItem('electronic',itemdata);
+            localStorage.setItem('electronic', itemdata);
             getdata();
             count();
         }

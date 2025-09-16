@@ -90,9 +90,25 @@
 
                                         </div>
                                         <div class="mt-2">
-                                            <label for="discountCode" class="form-label text-secondary mt-2">Discount Code:</label>
-                                            <input type="text" name="" class="form-control"
-                                                placeholder="Discount Code" id="discountCode">
+                                            {{-- <form action="{{ route('orders.applyDiscount') }}" method="POST">
+                                                @csrf
+                                                <label for="discountCode" class="form-label text-secondary mt-2">Discount
+                                                    Code:</label>
+                                                <div class="row">
+                                                    <input type="text" name="" class="form-control w-75"
+                                                        placeholder="Discount Code" id="discountCode">
+                                                    <button class="w-25 btn btn-primary">Check</button>
+                                                </div>
+                                            </form>
+
+                                            @if (session('success'))
+                                                <p class="text-success">{{ session('success') }}</p>
+                                            @endif
+
+                                            @if (session('error'))
+                                                <p class="text-danger">{{ session('error') }}</p>
+                                            @endif --}}
+
 
 
                                         </div>
@@ -127,47 +143,47 @@
 @section('script')
     <script>
         function checkout() {
+            let payment = $('input[name="paymentMethod"]:checked').val();
+            let phone = $('#phone').val().trim();
+            let address = $('#address').val().trim();
+            let itemstring = localStorage.getItem('electronic');
 
-            let payment = $('input[name= "paymentMethod"]:checked').val();
-            let phone = $('#phone').val();
-            let address = $('#address').val();
-            let itemstring = localStorage.getItem('bookCart');
-
-            if (payment == null) {
-                alert("please selet patment method")
-            } else if (phone == '') {
-                alert("please enter Phone number")
-            } else if (address == '') {
-                alert("please enter address ")
-            } else if (!itemstring || itemstring == '') {
-                alert("empty cart list")
+            if (!payment) {
+                alert("ငွေပေးချေနည်းကို ရွေးပါ");
+                return false;
             }
-            console.log(payment + ' ' + phone + ' ' + address + itemstring);
+            if (!phone) {
+                alert("ဖုန်းနံပါတ် ထည့်ပါ");
+                return false;
+            }
+            if (!address) {
+                alert("လိပ်စာ ထည့်ပါ");
+                return false;
+            }
+            if (!itemstring || itemstring === '') {
+                alert("လက်ဝယ်ပစ္စည်း မရှိပါ");
+                return false;
+            }
+
             $.post('{{ route('orders.store') }}', {
                 _token: '{{ csrf_token() }}',
-                _method: 'POST',
                 payment: payment,
                 phone: phone,
                 address: address,
                 itemstring: itemstring
             }).done(function(data) {
-                console.log("OK OK -->", data);
+                console.log("OK -->", data);
                 localStorage.clear();
-                $('#item-count').text('0')
-                $('tbody').html('<tr><td colspan="6" class="text-center">Order successfull</td></tr>');
+                $('#item-count').text('0');
+                $('tbody').html('<tr><td colspan="6" class="text-center">Order အောင်မြင်ပါသည်</td></tr>');
                 $('#phone').val('');
                 $('#address').val('');
-
-
             }).fail(function(data) {
-                console.log("failed -->", data);
-                alert("Fail to checkout")
+                console.error("Error -->", data);
+                alert("Order မအောင်မြင်ပါ");
+            });
 
-            })
-
-
-            //alert(payment + ' ' + phone + ' ' + address);
-            return false
+            return false;
         }
     </script>
 @endsection

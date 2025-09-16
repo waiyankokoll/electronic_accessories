@@ -58,6 +58,15 @@ class FrontendController extends Controller
         return view('frontend.ui.cart');
         
     }
+    public function about() {
+        return view('frontend.ui.about');
+        
+    }
+    public function contact() {
+        return view('frontend.ui.contact');
+        
+    }
+    
 
 
 //     public function show($id)

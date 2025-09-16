@@ -3,7 +3,7 @@
     <div class="container-fluid">
 
         <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">Book list</h1>
+        <h1 class="h3 mb-2 text-gray-800">Product list</h1>
         <p class="mb-4">DataTables is a third party plugin that is used to generate the demo table below.
             For more information about DataTables, please visit the <a target="_blank"
                 href="https://datatables.net">official DataTables documentation</a>.</p>
@@ -19,7 +19,7 @@
             <div class="card-header py-3 d-flex align-items-center justify-content-between">
                 <h6 class="m-0 font-weight-bold text-primary">All Product</h6>
                 <div class="float-right">
-                    <a href="{{ route('products.create')}}" class="btn btn-primary btn-sm float-right">Add Book</a>
+                    <a href="{{ route('products.create')}}" class="btn btn-primary btn-sm float-right">Add Product</a>
                     <button class="btn btn-primary btn-sm mr-1" id="downloadbtn">Download List</button>
                 </div>
                 

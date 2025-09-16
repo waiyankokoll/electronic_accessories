@@ -1,7 +1,6 @@
 @extends('backend.layout')
 @section('content')
     <h1 class="h3 mb-2 text-gray-800">Create Product</h1>
-    <p class="mb-3 text-primary bold"><a href="" class="fw-bold" style="text-decoration: none">Product</a> > Create</a>
     </p>
     <div class="card shadow mb-4">
         <div class="card-header py-3 d-flex align-items-center justify-content-between">

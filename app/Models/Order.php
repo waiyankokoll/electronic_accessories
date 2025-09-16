@@ -20,7 +20,6 @@ class Order extends Model
         'status',
         'shipping_address',
         'payment_method',
-        'order_date',
     ];
     public function user() :BelongsTo
     {
@@ -28,6 +27,6 @@ class Order extends Model
     }
     public function product() :BelongsToMany
     {
-        return $this->belongsToMany(Product::class);
+        return $this->belongsToMany(Product::class)->withPivot('quantity');
     }
 }

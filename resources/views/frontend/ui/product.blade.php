@@ -70,7 +70,7 @@
                             <hr>
                             <div>
                                 <h5 class="mt-4 mb-1">Filter by Price</h5>
-                                <div class="container">
+                                {{-- <div class="container">
                                     <div class="d-flex flex-column">
                                         <label for="form">Form</label>
                                         <input type="range" name="" id="form" min="1" max="10">
@@ -98,7 +98,7 @@
 
                                     </div>
 
-                                </div>
+                                </div> --}}
 
                             </div>
                         </div>
@@ -156,7 +156,7 @@
                                             <p class="card-text fw-bold mb-1 text-black">600000 MMK</p>
 
                                             <div class="mt-auto">
-                                                <a href="#" class="btn btn-primary w-100 mb-2">Add to Cart</a>
+                                                <a href="#" class="btn btn-primary w-100 mb-2 addtocart" data-id="{{ $product->id }}" data-name="{{ $product->name}}" data-price="{{ $product->price}}" data-image="{{ $product->image_path}}">Add to Cart</a>
                                             </div>
                                         </a>
                                     </div>

@@ -1,6 +1,6 @@
 @extends('backend.layout')
 @section('content')
-    <h1 class="h3 mb-2 text-gray-800">Edit Book</h1>
+    <h1 class="h3 mb-2 text-gray-800">Edit Product</h1>
     <p class="mb-3 text-primary bold"><a href="" class="fw-bold" style="text-decoration: none">Product</a> > Edit</a>
     </p>
     <div class="card shadow mb-4">

@@ -5,7 +5,7 @@
         <!-- Page Heading -->
         
         <div class=" py-3 d-flex align-items-center justify-content-between">
-            <h1 class="h3 mb-2 text-gray-800">Book Details</h1>
+            <h1 class="h3 mb-2 text-gray-800">Product Details</h1>
             <a href="{{ route('products.index') }}" class="btn btn-primary btn float-right">Back</a>
         </div>
         <div class="card">

@@ -6,6 +6,8 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\DiscountCode;
+use App\Models\Product;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class OrderController extends Controller
@@ -15,7 +17,9 @@ class OrderController extends Controller
      */
     public function index()
     {
-        
+        return view('backend.ui.order.list', [
+            'orders' => Order::with('user')->orderBy('id', 'desc')->get()
+        ]);
     }
 
     /**
@@ -29,69 +33,77 @@ class OrderController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+public function store(Request $request)
     {
-        $orderTotal = $this->calculateOrderTotal();
+        $orderTotal = $this->calculateOrderTotal($request);
         $discountCode = null;
 
         if (session()->has('discount_code')) {
             $discountCode = DiscountCode::where('code', session('discount_code'))->first();
             if ($discountCode) {
-                // Amount တွက်
                 $discountAmount = $discountCode->type === 'percent'
                     ? ($orderTotal * $discountCode->value / 100)
                     : $discountCode->value;
 
                 $orderTotal -= $discountAmount;
-
                 $discountCode->increment('times_used');
             }
         }
 
-        $order = new Order();
-        $order->user_id = Auth()->user()->id;
-        $order->order_number = 'ORD-' . strtoupper(uniqid());
-        $order->phone_number = $request->phone;
-        $order->shipping_address = $request->address;
-        $order->payment_method = $request->payment;
-        $order->status = 'pending';
-        $total = 0;
-        $itemArray = json_decode($request->itemstring);
-        foreach ($itemArray as $item) {
-            $total += $item->price * $item->qty;
-        }
-        $order->total_amount = $total;
-        $order->save();
-        foreach ($itemArray as $item) {
-            $order->product()->attach($item->id,['quantity'=> $item->qty]);
-        }
-        return response()->json([
-            'order'=>$order
-        ]);
-        if ($product) {
-            if ($product->stock >= $item['quantity']) {
-                $product->decrement('stock', $item['quantity']);
-            } else {
-                return response()->json([
-                    'status' => 'failed',
-                    'message' => $product->name . ' stock is not enough.'
+        $order = DB::transaction(function () use ($request, $orderTotal) {
+
+            $order = new Order();
+            $order->user_id = auth()->user()->id;
+            $order->order_number = uniqid();
+            $order->phone_number = $request->phone;
+            $order->shipping_address = $request->address;
+            $order->payment_method = $request->payment;
+            $order->status = 'pending';
+            $order->total_amount = $orderTotal;
+            $order->save();
+
+            $itemArray = json_decode($request->itemstring);
+
+            foreach ($itemArray as $item) {
+                $product = Product::lockForUpdate()->find($item->id);
+
+                if (!$product || $product->stock < $item->qty) {
+                    throw new \Exception("Not enough stock for {$item->name}");
+                }
+
+                $product->decrement('stock', $item->qty);
+
+                $order->product()->attach($item->id, [
+                    'quantity' => $item->qty
                 ]);
             }
-        } else {
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Product not found.'
-            ]);
-    }
+
+            return $order;
+        });
+
+        return response()->json([
+            'order' => $order
+        ]);
     }
 
+    protected function calculateOrderTotal(Request $request)
+    {
+        $total = 0;
+        $itemArray = json_decode($request->itemstring);
+
+        foreach ($itemArray as $item) {
+            $total += $item->price * $item->qty; 
+        }
+
+        return $total;
+    }
 
     /**
      * Display the specified resource.
      */
     public function show(Order $order)
     {
-        //
+        return view('backend.ui.order.deail', compact('order'));
     }
 
     /**
@@ -125,11 +137,10 @@ class OrderController extends Controller
     if ($request->has('code')) {
         $discountCode = DiscountCode::where('code', $request->code)->first();
 
-        // ❗ Expiry Check
         if (!$discountCode || 
             ($discountCode->expires_at && Carbon::now()->greaterThan($discountCode->expires_at))
         ) {
-            $discountCode = null; // Expired => null သတ်မှတ်
+            $discountCode = null; 
         }
     }
 
@@ -144,22 +155,18 @@ public function applyDiscount(Request $request)
     $code = DiscountCode::where('code', $request->code)->first();
 
     if (!$code) {
-        // ❌ မရှိဘူး
         return back()->with('error', 'Invalid discount code.');
     }
 
-    // ❌ အချိန်လွန်
     if ($code->expires_at && Carbon::now()->greaterThan($code->expires_at)) {
         return back()->with('error', 'This discount code has expired.');
     }
 
-    // ❌ Usage Limit ရောက်ပြီ
     if ($code->usage_limit !== null && $code->times_used >= $code->usage_limit) {
         return back()->with('error', 'This discount code has reached its usage limit.');
     }
 
-    // ✅ Pass
-    session(['discount_code' => $code->code]); // Checkout ရှေ့ဆက်ချိန်မှာ သုံးနိုင်ဖို့ Session ထဲသိုလှောင်
+    session(['discount_code' => $code->code]);
     return back()->with('success', 'Discount code applied successfully!');
 }
 }

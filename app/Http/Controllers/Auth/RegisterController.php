@@ -67,6 +67,7 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
+
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
@@ -74,7 +75,7 @@ class RegisterController extends Controller
             'birthday' => $data['birthday'],
             'address' => $data['address'],
         ]);
-        $user->assignRole('customer');
+        $user->assignRole('user');
         return $user;
 
     }
